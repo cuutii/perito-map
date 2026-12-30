@@ -1,7 +1,9 @@
 {
-  "name": "Perito Map — Glaciares del Calafate",
+  "name": "Perito Map — Guía y GPS del Calafate",
   "short_name": "Perito Map",
-  "description": "Mapa interactivo de los glaciares de El Calafate. Con tu ubicación armás tu recorrido con miniaturas e info de cada glaciar.",
+  "description": "Mapa, GPS y guía turística offline de El Calafate y los glaciares: distancia a tu destino, datos de los lugares y última ubicación para compartir.",
+  "id": "./index.html",
+  "categories": ["travel", "navigation", "education"],
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

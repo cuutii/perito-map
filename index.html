@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <!-- viewport-fit=cover: que el mapa llegue hasta los bordes en celus con notch -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Perito Map: mapa interactivo de los glaciares de El Calafate. Con tu ubicación armás tu recorrido con miniaturas, fotos e info de cada glaciar." />
+  <meta name="description" content="Perito Map: mapa y guía turística offline de El Calafate y los glaciares. Con GPS mostrás la distancia hasta tu destino, recibís datos de los lugares por los que pasás y podés compartir tu última ubicación." />
   <meta name="theme-color" content="#0b1220" />
-  <title>Perito Map — Glaciares del Calafate</title>
+  <title>Perito Map — Guía y GPS del Calafate</title>
 
   <!-- Manifest: permite "instalar" la app en el celular (como si fuera de la tienda) -->
   <link rel="manifest" href="manifest.json" />
@@ -22,9 +22,9 @@
 <!-- SEO: geo + JSON-LD (parche local) -->
 <meta name="canonical" content="https://cuutii.github.io/perito-map/" />
 <link rel="canonical" href="https://cuutii.github.io/perito-map/" />
-<meta name="keywords" content="glaciares del calafate, perito moreno, upsala, spegazzini, viedma, mapa glaciar, trekking calafate, excursiones sur argentina, turismo patagonia, santa cruz argentina" />
+<meta name="keywords" content="glaciares del calafate, perito moreno, lago argentino, upsala, spegazzini, viedma, mapa glaciar, gps offline, trekking calafate, excursiones sur argentina, turismo patagonia, santa cruz argentina" />
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "Perito Map — Glaciares del Calafate", "description": "Mapa interactivo de los glaciares de la regi?n de El Calafate y Los Glaciares, Argentina.", "image": "https://cuutii.github.io/perito-map/img/icono-512.png", "geo": {"@type": "GeoCoordinates", "latitude": "-50.3370", "longitude": "-72.2648"}, "address": {"@type": "PostalAddress", "addressLocality": "El Calafate", "addressRegion": "Santa Cruz", "addressCountry": "AR"}, "url": "https://cuutii.github.io/perito-map/"}
+{"@context": "https://schema.org", "@type": "TouristAttraction", "name": "Perito Map — Guía y GPS del Calafate", "description": "Mapa interactivo y guía turística de El Calafate, el Lago Argentino y los glaciares de la región de Los Glaciares, Argentina.", "image": "https://cuutii.github.io/perito-map/img/icono-512.png", "geo": {"@type": "GeoCoordinates", "latitude": "-50.3370", "longitude": "-72.2648"}, "address": {"@type": "PostalAddress", "addressLocality": "El Calafate", "addressRegion": "Santa Cruz", "addressCountry": "AR"}, "url": "https://cuutii.github.io/perito-map/"}
 </script>
 <!-- RASTREADOR privacy-first: descomenta una vez configurado el snippet de Umami/Plausible en el Pi -->
 <!-- <script defer src="https://ANALITICA.tu-dominio.com/script.js" data-website-id="ID-UMAMI-GENERADO"></script> -->
@@ -34,12 +34,11 @@
 
   <!-- SECCIÓN: aviso que aparece solo cuando no hay internet -->
   <div id="aviso-offline" class="aviso-offline" hidden>
-    📴 Sin conexión — mostrando la última información guardada.
+    📴 Sin conexión — mostrando la última información guardada. El GPS y la guía siguen funcionando.
   </div>
 
   <!-- Aviso para quien entre con JavaScript deshabilitado: sin él, la app
-       no puede dibujar el mapa ni el recorrido, y quedaría todo en blanco.
-       <noscript> se muestra SOLO si el navegador no ejecuta JavaScript. -->
+       no puede dibujar el mapa ni el recorrido, y quedaría todo en blanco. -->
   <noscript>
     <div style="background:#7f1d1d; color:#fecaca; text-align:center;
                 padding:1rem; font-family:system-ui, sans-serif;">
@@ -52,7 +51,7 @@
   <header class="cabecera">
     <div class="cabecera-titulo">
       <h1>🧊 Perito Map</h1>
-      <p class="subtitulo">Glaciares del Calafate</p>
+      <p class="subtitulo">Mapa, GPS y guía del Calafate · funciona offline</p>
     </div>
 
     <!-- El clima se llena con JavaScript desde la API de Open-Meteo -->
@@ -72,29 +71,103 @@
 
       <!-- Botones flotantes SOBRE el mapa (fáciles de alcanzar con el pulgar) -->
       <div class="mapa-botones">
-        <button id="btn-ubicacion" type="button" class="boton-flotante" aria-label="Centrar el mapa en mi ubicación">
-          📍
-        </button>
-        <button id="btn-centrar" type="button" class="boton-flotante" aria-label="Volver a mostrar toda la región">
-          🧭
-        </button>
+        <button id="btn-ubicacion" type="button" class="boton-flotante" aria-label="Centrar el mapa en mi ubicación" title="Mi ubicación">📍</button>
+        <button id="btn-seguir" type="button" class="boton-flotante" aria-label="Activar o detener el seguimiento GPS" title="Seguimiento GPS continuo">🎯</button>
+        <button id="btn-centrar" type="button" class="boton-flotante" aria-label="Volver a mostrar toda la región" title="Ver toda la región">🧭</button>
+        <button id="btn-descargar-mapa" type="button" class="boton-flotante" aria-label="Descargar baldosas del mapa para usar sin conexión" title="Descargar mapa offline">📥</button>
+        <button id="btn-instalar" type="button" class="boton-flotante" aria-label="Instalar la app en el celular" title="Instalar app" hidden>📲</button>
       </div>
 
       <p id="mensaje-geo" class="mensaje-geo" role="status" aria-live="polite"></p>
+
+      <!-- Anotación flotante de guía: aparece al acercarse a un lugar -->
+      <article id="tarjeta-guia" class="tarjeta-guia" hidden aria-live="polite">
+        <div class="tarjeta-guia-cabecera">
+          <span id="guia-distancia" class="chip chip-guia">Cerca de acá</span>
+          <button id="btn-cerrar-guia" type="button" class="quitar" aria-label="Cerrar anotación">✕</button>
+        </div>
+        <h3 id="guia-titulo">📍 Lugar</h3>
+        <p id="guia-dato" class="guia-dato"></p>
+        <p id="guia-consejo" class="guia-consejo" hidden></p>
+        <button id="btn-guia-mapa" type="button" class="boton boton-chico">Ver en el mapa</button>
+      </article>
     </section>
 
-    <!-- Panel: acá aparecen las miniaturas de los glaciares visitados -->
+    <!-- Panel lateral: navegación, guía y recorrido -->
     <aside class="panel">
-      <div class="panel-titulo">
-        <h2>Mi recorrido</h2>
-        <span id="contador" class="contador">0</span>
-      </div>
 
-      <ul id="lista-recorrido" class="lista-recorrido" aria-live="polite"></ul>
+      <!-- 1) Navegación GPS / cómo llegar / persona perdida -->
+      <section class="bloque">
+        <h2>🧭 ¿A dónde querés ir?</h2>
+        <p class="ayuda">Elegí un destino y te mostramos cuántos km hay desde tu posición y hacia qué lado queda.</p>
 
-      <p id="vacio" class="vacio"> Todavía no agregaste glaciares. Tocá un marcador del mapa para empezar.</p>
+        <label class="campo" for="selector-destino">Destino</label>
+        <select id="selector-destino" class="selector">
+          <option value="">Elegí un destino…</option>
+        </select>
 
-      <button id="btn-borrar" type="button" class="boton boton-borrar" hidden>🗑️ Borrar recorrido</button>
+        <div id="ruta-info" class="ruta-info" hidden>
+          <p id="ruta-distancia" class="ruta-distancia"></p>
+          <p id="ruta-direccion" class="ruta-direccion"></p>
+          <p id="ruta-dato" class="ruta-dato"></p>
+          <p class="aviso-ruta">⚠️ Es una línea recta sobre el mapa, <strong>no una ruta por camino</strong>. No la sigas a pie ni en auto sobre lagos, hielo o campos sin señalización; consultá los accesos habilitados.</p>
+          <button id="btn-ver-destino" type="button" class="boton boton-chico">Centrar destino en el mapa</button>
+        </div>
+
+        <p id="ruta-sin-gps" class="ayuda" hidden>📍 Tocá el botón 📍 o 🎯 para activar el GPS y calcular la distancia.</p>
+      </section>
+
+      <!-- 2) Última localización (para caso de pérdida) -->
+      <section class="bloque">
+        <h2>🆘 Última localización</h2>
+        <p class="ayuda">Cada vez que el app obtiene tu GPS guarda tu última posición en este celular. Sirve para compartirla si te perdés o para ubicar a alguien que salió.</p>
+
+        <div id="ultima-posicion" class="ultima-posicion">Todavía no hay ninguna posición guardada.</div>
+
+        <div class="fila-botones">
+          <button id="btn-whatsapp" type="button" class="boton boton-chico" disabled>💬 Enviar por WhatsApp</button>
+          <button id="btn-copiar" type="button" class="boton boton-chico" disabled>📋 Copiar texto</button>
+        </div>
+
+        <label class="campo" for="nombre-referencia">Punto de referencia (ej. «donde dejé el auto»)</label>
+        <div class="fila-referencia">
+          <input id="nombre-referencia" class="entrada" type="text" maxlength="60" placeholder="Ej: Donde dejé el auto" />
+          <button id="btn-referencia" type="button" class="boton boton-chico" disabled>📌 Guardar</button>
+        </div>
+        <div id="referencia-info" class="referencia-info" hidden></div>
+      </section>
+
+      <!-- 3) Guía de viaje -->
+      <section class="bloque">
+        <h2>ℹ️ Guía de viaje</h2>
+        <p class="ayuda">Mientras caminás por un lugar, aparece una anotación con datos básicos para el turista. Funciona sin internet.</p>
+
+        <label class="opcion">
+          <input id="chk-avisos" type="checkbox" checked />
+          <span>Avisarme al acercarme a un lugar</span>
+        </label>
+        <label class="opcion">
+          <input id="chk-notificaciones" type="checkbox" />
+          <span>También mostrar notificación del celular</span>
+        </label>
+
+        <div id="estado-descarga" class="estado-descarga" role="status" aria-live="polite"></div>
+      </section>
+
+      <!-- 4) Mi recorrido -->
+      <section class="bloque">
+        <div class="panel-titulo">
+          <h2>Mi recorrido</h2>
+          <span id="contador" class="contador">0</span>
+        </div>
+
+        <ul id="lista-recorrido" class="lista-recorrido" aria-live="polite"></ul>
+
+        <p id="vacio" class="vacio"> Todavía no agregaste glaciares. Tocá un marcador del mapa para empezar.</p>
+
+        <button id="btn-borrar" type="button" class="boton boton-borrar" hidden>🗑️ Borrar recorrido</button>
+      </section>
+
     </aside>
 
   </main>
@@ -104,7 +177,8 @@
     <p>Fotos: <a href="https://commons.wikimedia.org/" target="_blank" rel="noopener">Wikimedia Commons</a> ·
        Clima: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
        Mapa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></p>
-    <p>Funciona sin internet después de la primera visita.</p>
+    <p>Datos turísticos y coordenadas aproximados, con fines orientativos. No reemplazan señalización ni indicaciones oficiales del Parque Nacional Los Glaciares.</p>
+    <p>Funciona sin internet después de la primera visita y de descargar el mapa (botón 📥).</p>
   </footer>
 
   <!-- Leaflet cargado desde nuestra carpeta local -->
@@ -116,6 +190,8 @@
     // 1) DATOS: los glaciares. Coordenadas y fotos verificadas en
     //    Wikipedia/Wikimedia Commons. Las fotos están GUARDADAS en la
     //    carpeta img/ para que se vean sin internet.
+    //    "radio" es la distancia (en metros) a la que se muestra la
+    //    anotación de guía al acercarse.
     // ---------------------------------------------------------------
     const glaciares = [
       {
@@ -123,97 +199,266 @@
         nombre: "Glaciar Perito Moreno",
         lat: -50.4932,
         lng: -73.128,
+        radio: 5000,
         tipo: "Glaciar de valle",
         superficie: "250 km² (aprox.)",
         foto: "img/perito-moreno.jpg",
-        dato: "El más famoso del parque: su frente avanza y retrocede, y cada tanto forma un puente de hielo que se derrumba con un estruendo."
+        dato: "El más famoso del parque: su frente avanza y retrocede, y cada tanto forma un puente de hielo que se derrumba con un estruendo.",
+        consejo: "A ~80 km de El Calafate por la RP 11. Hay pasarelas mirador a distintas alturas; entrá por el acceso oficial y respetá los vallados."
       },
       {
         id: "upsala",
         nombre: "Glaciar Upsala",
         lat: -49.7603,
         lng: -73.2754,
+        radio: 6000,
         tipo: "Glaciar de valle",
         superficie: "765 km² (aprox.)",
         foto: "img/upsala.jpg",
-        dato: "Uno de los glaciares más grandes de Sudamérica. Se encuentra en retirada: cada año su frente queda más lejos de la costa."
+        dato: "Uno de los glaciares más grandes de Sudamérica. Se encuentra en retirada: cada año su frente queda más lejos de la costa.",
+        consejo: "Se observa principalmente desde embarcaciones que salen de Puerto Bandera (navegación turística, consultar horarios)."
       },
       {
         id: "spegazzini",
         nombre: "Glaciar Spegazzini",
         lat: -50.25,
         lng: -73.38,
+        radio: 5000,
         tipo: "Glaciar de montaña",
         superficie: "52 km² (aprox.)",
         foto: "img/spegazzini.jpg",
-        dato: "Tiene el frente más alto del parque: unos 135 metros sobre el nivel del agua. Lleva el nombre del naturalista Carlos Luis Spegazzini."
+        dato: "Tiene el frente más alto del parque: unos 135 metros sobre el nivel del agua. Lleva el nombre del naturalista Carlos Luis Spegazzini.",
+        consejo: "Se visita en la navegación por el Brazo Norte del Lago Argentino; no hay acceso terrestre directo."
       },
       {
         id: "viedma",
         nombre: "Glaciar Viedma",
         lat: -49.4589,
         lng: -73.1947,
+        radio: 6000,
         tipo: "Glaciar de valle",
         superficie: "97 km² (aprox.)",
         foto: "img/viedma.jpg",
-        dato: "Baja desde el Campo de Hielo Sur hasta el lago Viedma y desprenden témpanos tan grandes como una casa de varios pisos."
+        dato: "Baja desde el Campo de Hielo Sur hasta el lago Viedma y desprende témpanos tan grandes como una casa de varios pisos.",
+        consejo: "Se ve desde el lago Viedma (ruta hacia El Chaltén o excursiones en barco); no te acerques al frente del hielo."
       },
       {
         id: "onelli",
         nombre: "Glaciar Onelli",
         lat: -50.1206,
         lng: -73.4286,
+        radio: 4000,
         tipo: "Glaciar de valle",
         superficie: "Desagua en el lago Argentino",
         foto: "img/onelli.jpg",
-        dato: "Desemboca en la bahía Onelli, del lago Argentino. Se llega en barco desde la ciudad de El Calafate."
+        dato: "Desemboca en la bahía Onelli, del lago Argentino. Se llega en barco desde la ciudad de El Calafate.",
+        consejo: "La excursión «Todo Glaciares» incluye el paseo en pasarela por la bahía Onelli y sus cascadas."
       },
       {
         id: "hielo-continental",
         nombre: "Campo de Hielo Sur",
         lat: -49.494,
         lng: -73.2706,
+        radio: 9000,
         tipo: "Hielo continental",
         superficie: "≈ 12.900 km² (Argentina y Chile)",
         foto: "img/hielo-continental.jpg",
-        dato: "Es la tercera masa de hielo continental del planeta, después de la Antártida y Groenlandia."
+        dato: "Es la tercera masa de hielo continental del planeta, después de la Antártida y Groenlandia.",
+        consejo: "Alimenta a todos los glaciares de la región. Solo se recorre con guía y equipamiento de alta montaña."
       },
       {
         id: "dickson",
         nombre: "Glaciar Dickson",
         lat: -50.7833,
         lng: -73.15,
+        radio: 5000,
         tipo: "Glaciar limítrofe",
         superficie: "Fluye hacia el lago Dickson",
         foto: "img/dickson.jpg",
-        dato: "Está en la frontera entre Argentina y Chile, muy cerca del parque nacional Torres del Paine."
+        dato: "Está en la frontera entre Argentina y Chile, muy cerca del parque nacional Torres del Paine.",
+        consejo: "Zona remota de trekking y navegación; llevá equipamiento completo y avisá tu ruta antes de salir."
       }
     ];
 
     // ---------------------------------------------------------------
-    // 2) MAPA: lo creamos con Leaflet y lo centramos en El Calafate.
+    // 2) PUNTOS DE INTERÉS: datos turísticos básicos y reales para
+    //    quien camina por la zona. Coordenadas aproximadas.
+    // ---------------------------------------------------------------
+    const puntosInteres = [
+      {
+        id: "lago-argentino",
+        nombre: "Lago Argentino",
+        lat: -50.3362,
+        lng: -72.2660,
+        radio: 4500,
+        categoria: "Lago",
+        dato: "Es el lago más grande de la Argentina (unos 5.300 km²) y el tercero de Sudamérica. Su color turquesa se debe al «polvo de roca» que arrastran los glaciares. De él nace el río Santa Cruz y sus brazos llevan hasta el Perito Moreno, Upsala y Spegazzini.",
+        consejo: "Desde la costanera de El Calafate podés ver el lago y, en días despejados, el Perito Moreno a unos 80 km al oeste. Viento patagónico: llevá abrigo."
+      },
+      {
+        id: "el-calafate",
+        nombre: "El Calafate",
+        lat: -50.3379,
+        lng: -72.2648,
+        radio: 2200,
+        categoria: "Ciudad",
+        dato: "Ciudad de unos 20.000 habitantes a orillas del Lago Argentino, puerta de entrada al Parque Nacional Los Glaciares. Debe su nombre al arbusto patagónico «calafate», de frutos comestibles usados en dulces y licores.",
+        consejo: "Centro comercial sobre la avenida Libertador. Oficina de Turismo en el Centro de Visitantes, sobre la RP 11 antes de entrar al parque."
+      },
+      {
+        id: "laguna-nimez",
+        nombre: "Reserva Natural Laguna Nimez",
+        lat: -50.3295,
+        lng: -72.2615,
+        radio: 900,
+        categoria: "Reserva",
+        dato: "Humedal protegido a pocos minutos del centro de El Calafate. Es patrimonio natural de la ciudad y refugio de flamencos, cisnes de cuello negro, patos y otras aves acuáticas.",
+        consejo: "Senderos cortos y planos con cartelería. Tiene entrada paga y horario de visita: consultalo en la Oficina de Turismo antes de entrar."
+      },
+      {
+        id: "acceso-glaciares",
+        nombre: "Acceso al Parque Nacional Los Glaciares",
+        lat: -50.4920,
+        lng: -73.0450,
+        radio: 5500,
+        categoria: "Parque nacional",
+        dato: "Ingreso al sector Perito Moreno por la RP 11, a ~80 km de El Calafate. El parque fue creado en 1937 y protege el Campo de Hielo Sur y decenas de glaciares; es Patrimonio Mundial de la UNESCO.",
+        consejo: "Se paga entrada al parque. En temporada alta conviene comprarla con anticipación. Respetá los vallados: el hielo es peligroso y hay zonas cerradas."
+      },
+      {
+        id: "lago-viedma",
+        nombre: "Lago Viedma",
+        lat: -49.4700,
+        lng: -72.1500,
+        radio: 14000,
+        categoria: "Lago",
+        dato: "Segundo gran lago del Parque Nacional Los Glaciares (unos 1.100 km²). Lo alimenta el glaciar Viedma y el río La Leona lo conecta con el Lago Argentino. Sus aguas son de un azul intenso por los sedimentos glaciares.",
+        consejo: "Está sobre la ruta hacia El Chaltén (~1 h 30 desde El Calafate hasta el cruce del río La Leona). Zona de viento fuerte; hay miradores habilitados."
+      },
+      {
+        id: "puerto-bandera",
+        nombre: "Puerto Bandera",
+        lat: -50.2920,
+        lng: -72.3050,
+        radio: 2500,
+        categoria: "Puerto",
+        dato: "Puerto turístico en el Brazo Norte del Lago Argentino, a ~15 km de El Calafate. De acá salen las navegaciones hacia el glaciar Upsala, Spegazzini y la bahía Onelli.",
+        consejo: "Los horarios de navegación dependen de la temporada y del viento. Llegá con tiempo y llevá abrigo aunque sea verano."
+      },
+      {
+        id: "el-chalten",
+        nombre: "El Chaltén y el Fitz Roy",
+        lat: -49.3315,
+        lng: -72.8863,
+        radio: 6000,
+        categoria: "Pueblo y montaña",
+        dato: "A ~220 km de El Calafate, dentro del mismo parque. El cerro Fitz Roy (3.405 m) y el Cerro Torre son dos de los macizos más famosos del trekking mundial; El Chaltén es la Capital Nacional del Trekking.",
+        consejo: "Ruta por la RP 12 (~2,5 h). Los senderos se cierran en temporada de incendios o por clima severo: consultá el estado en el Centro de Visitantes antes de salir."
+      },
+      {
+        id: "rio-santa-cruz",
+        nombre: "Río Santa Cruz",
+        lat: -50.3400,
+        lng: -71.8500,
+        radio: 7000,
+        categoria: "Río",
+        dato: "Es el único río que desagua el Lago Argentino y recorre unos 380 km hasta el Océano Atlántico. Sus aguas turquesas bajan de los glaciares y atraviesan la meseta patagónica.",
+        consejo: "Zona de pesca de trucha y salmón, con permisos y temporadas reguladas. En su curso se construye el complejo hidroeléctrico Néstor Kirchner; consultá el acceso antes de acercarte."
+      }
+    ];
+
+    // Todos los lugares que pueden ser destino o disparar una anotación de guía.
+    const lugares = [
+      ...glaciares.map(g => ({ ...g, categoria: "Glaciar" })),
+      ...puntosInteres
+    ];
+
+    // ---------------------------------------------------------------
+    // 3) MAPA: lo creamos con Leaflet y lo centramos en El Calafate.
     // ---------------------------------------------------------------
     const centroCalafate = [-50.3379, -72.2648];
     const mapa = L.map("mapa", {
-      zoomControl: false,          // sacamos los +/- por defecto (ocupaban espacio en celu)
+      zoomControl: false,
       attributionControl: true
     }).setView(centroCalafate, 9);
 
-    // Los controles de zoom abajo a la derecha, más al alcance del pulgar.
     L.control.zoom({ position: "bottomright" }).addTo(mapa);
 
     // Las "baldosas" del mapa. El service worker las va guardando a medida
-    // que las usás, así que después funcionan sin internet.
+    // que las usás, y el botón 📥 baja las principales para usar offline.
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(mapa);
 
     // ---------------------------------------------------------------
-    // 3) PERSISTENCIA: el recorrido vive en localStorage.
+    // 4) CÁLCULOS DE DISTANCIA Y DIRECCIÓN (sin internet, fórmula Haversine)
+    // ---------------------------------------------------------------
+    // Calcula la distancia en metros "en línea recta" entre dos puntos de la Tierra.
+    function distanciaEnMetros(lat1, lng1, lat2, lng2) {
+      const RADIO_TIERRA = 6371000; // radio medio de la Tierra en metros
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLng / 2) ** 2;
+      return 2 * RADIO_TIERRA * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    // Calcula hacia qué punto cardinal queda el destino desde tu posición.
+    function direccionHacia(lat1, lng1, lat2, lng2) {
+      const f1 = lat1 * Math.PI / 180;
+      const f2 = lat2 * Math.PI / 180;
+      const dLng = (lng2 - lng1) * Math.PI / 180;
+      const y = Math.sin(dLng) * Math.cos(f2);
+      const x = Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dLng);
+      const grados = (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+      const nombres = ["Norte", "Noreste", "Este", "Sureste", "Sur", "Suroeste", "Oeste", "Noroeste"];
+      return { grados: Math.round(grados), texto: nombres[Math.round(grados / 45) % 8] };
+    }
+
+    function formatearDistancia(metros) {
+      if (metros < 1000) return Math.round(metros) + " m";
+      return (metros / 1000).toFixed(1).replace(".", ",") + " km";
+    }
+
+    function formatearFecha(iso) {
+      try {
+        return new Date(iso).toLocaleString("es-AR", {
+          day: "2-digit", month: "2-digit", year: "numeric",
+          hour: "2-digit", minute: "2-digit"
+        });
+      } catch (error) {
+        return iso;
+      }
+    }
+
+    // ---------------------------------------------------------------
+    // 5) PERSISTENCIA: recorrido, última posición y punto de referencia
     // ---------------------------------------------------------------
     const CLAVE = "perito-map:recorrido";
+    const CLAVE_ULTIMA = "perito-map:ultima-ubicacion";
+    const CLAVE_REFERENCIA = "perito-map:punto-referencia";
     let recorrido = cargarRecorrido();
+    let ultimaPosicion = cargarJson(CLAVE_ULTIMA);
+    let puntoReferencia = cargarJson(CLAVE_REFERENCIA);
+
+    function cargarJson(clave) {
+      try {
+        const guardado = localStorage.getItem(clave);
+        return guardado ? JSON.parse(guardado) : null;
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function guardarJson(clave, valor) {
+      try {
+        localStorage.setItem(clave, JSON.stringify(valor));
+      } catch (error) {
+        console.warn("No se pudo guardar en el navegador:", error);
+      }
+    }
 
     function cargarRecorrido() {
       try {
@@ -229,37 +474,57 @@
     }
 
     function guardarRecorrido() {
-      try {
-        localStorage.setItem(CLAVE, JSON.stringify(recorrido));
-      } catch (error) {
-        console.warn("No se pudo guardar el recorrido:", error);
-      }
+      guardarJson(CLAVE, recorrido);
     }
 
     // ---------------------------------------------------------------
-    // 4) MARCADORES: un pin por glaciar, con foto en el popup.
+    // 6) MARCADORES: un pin por glaciar y otro por punto de interés.
     // ---------------------------------------------------------------
+    const iconoInteres = L.divIcon({
+      className: "pin-interes",
+      html: '<div class="pin-interes-circulo">ℹ</div>',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13]
+    });
+
     glaciares.forEach(glaciar => {
       const marcador = L.marker([glaciar.lat, glaciar.lng]).addTo(mapa);
-      marcador.bindPopup(contenidoPopup(glaciar));
+      marcador.bindPopup(contenidoPopup(glaciar, "Glaciar"));
       marcador.on("click", () => agregarAlRecorrido(glaciar.id));
     });
 
-    function contenidoPopup(g) {
-      // loading="lazy": la foto se carga solo cuando el popup se abre.
+    puntosInteres.forEach(lugar => {
+      const marcador = L.marker([lugar.lat, lugar.lng], { icon: iconoInteres }).addTo(mapa);
+      marcador.bindPopup(contenidoPopup(lugar, lugar.categoria));
+    });
+
+    function contenidoPopup(g, categoria) {
       return `
         <div class="popup">
-          <img class="popup-foto" src="${g.foto}" alt="${g.nombre}" loading="lazy" />
+          ${g.foto ? `<img class="popup-foto" src="${g.foto}" alt="${g.nombre}" loading="lazy" />` : ""}
           <h3>${g.nombre}</h3>
-          <p><strong>Tipo:</strong> ${g.tipo}</p>
-          <p><strong>Superficie:</strong> ${g.superficie}</p>
+          <p><strong>${categoria}</strong>${g.superficie ? " · " + g.superficie : ""}</p>
           <p>${g.dato}</p>
+          ${g.consejo ? `<p><em>${g.consejo}</em></p>` : ""}
+          <button type="button" class="popup-boton" data-destino="${g.id}">🧭 Elegir como destino</button>
         </div>
       `;
     }
 
+    // Los popups se crean bajo demanda: escuchamos clics dentro del mapa.
+    mapa.on("popupopen", evento => {
+      const boton = evento.popup.getElement().querySelector(".popup-boton");
+      if (boton) {
+        boton.addEventListener("click", () => {
+          selectorDestino.value = boton.dataset.destino;
+          actualizarRuta();
+          mapa.closePopup();
+        });
+      }
+    });
+
     // ---------------------------------------------------------------
-    // 5) RECORRIDO: agregar, quitar y pintar las tarjetas con foto.
+    // 7) RECORRIDO: agregar, quitar y pintar las tarjetas con foto.
     // ---------------------------------------------------------------
     const lista = document.getElementById("lista-recorrido");
     const vacio = document.getElementById("vacio");
@@ -289,8 +554,6 @@
 
         const li = document.createElement("li");
         li.className = "tarjeta";
-
-        // Ahora la miniatura es una FOTO REAL (guardada en img/, funciona offline).
         li.innerHTML = `
           <img class="miniatura" src="${g.foto}" alt="${g.nombre}" loading="lazy" />
           <div class="tarjeta-info">
@@ -301,7 +564,6 @@
           <button class="quitar" type="button" aria-label="Quitar ${g.nombre} del recorrido">✕</button>
         `;
 
-        // Guardia: si el botón no existiera, evitamos un error que rompería la lista entera.
         const botonQuitar = li.querySelector(".quitar");
         if (botonQuitar) {
           botonQuitar.addEventListener("click", () => quitarDelRecorrido(id));
@@ -323,71 +585,380 @@
     renderizarRecorrido();
 
     // ---------------------------------------------------------------
-    // 6) GEOLOCALIZACIÓN.
+    // 8) DESTINOS Y RUTA EN LÍNEA RECTA (funciona 100% offline)
+    // ---------------------------------------------------------------
+    const selectorDestino = document.getElementById("selector-destino");
+    const rutaInfo = document.getElementById("ruta-info");
+    const rutaSinGps = document.getElementById("ruta-sin-gps");
+    const rutaDistancia = document.getElementById("ruta-distancia");
+    const rutaDireccion = document.getElementById("ruta-direccion");
+    const rutaDato = document.getElementById("ruta-dato");
+    let lineaRuta = null;
+    let posicionActual = null; // { lat, lng, precision }
+
+    function llenarSelector() {
+      const grupos = [
+        ["Glaciares", glaciares],
+        ["Lugares e hitos del Calafate", puntosInteres]
+      ];
+      grupos.forEach(([titulo, listaLugares]) => {
+        const grupo = document.createElement("optgroup");
+        grupo.label = titulo;
+        listaLugares.forEach(lugar => {
+          const opcion = document.createElement("option");
+          opcion.value = lugar.id;
+          opcion.textContent = lugar.nombre;
+          grupo.appendChild(opcion);
+        });
+        selectorDestino.appendChild(grupo);
+      });
+    }
+    llenarSelector();
+
+    function actualizarRuta() {
+      const destino = lugares.find(l => l.id === selectorDestino.value);
+      if (lineaRuta) { mapa.removeLayer(lineaRuta); lineaRuta = null; }
+
+      if (!destino) {
+        rutaInfo.hidden = true;
+        rutaSinGps.hidden = true;
+        return;
+      }
+
+      if (!posicionActual) {
+        rutaInfo.hidden = true;
+        rutaSinGps.hidden = false;
+        return;
+      }
+
+      rutaSinGps.hidden = true;
+      rutaInfo.hidden = false;
+      const metros = distanciaEnMetros(posicionActual.lat, posicionActual.lng, destino.lat, destino.lng);
+      const dir = direccionHacia(posicionActual.lat, posicionActual.lng, destino.lat, destino.lng);
+
+      rutaDistancia.textContent = `📏 ${formatearDistancia(metros)} en línea recta hasta ${destino.nombre}`;
+      rutaDireccion.textContent = `🧭 Queda al ${dir.texto} (${dir.grados}°) desde tu posición.`;
+      rutaDato.textContent = destino.consejo || destino.dato || "";
+
+      lineaRuta = L.polyline(
+        [[posicionActual.lat, posicionActual.lng], [destino.lat, destino.lng]],
+        { color: "#38bdf8", weight: 3, dashArray: "8 10", opacity: 0.9 }
+      ).addTo(mapa);
+    }
+
+    selectorDestino.addEventListener("change", actualizarRuta);
+    document.getElementById("btn-ver-destino").addEventListener("click", () => {
+      const destino = lugares.find(l => l.id === selectorDestino.value);
+      if (!destino) return;
+      mapa.setView([destino.lat, destino.lng], 12);
+      mapa.openPopup(
+        L.popup()
+          .setLatLng([destino.lat, destino.lng])
+          .setContent(contenidoPopup(destino, destino.categoria || "Glaciar"))
+      );
+    });
+
+    // ---------------------------------------------------------------
+    // 9) GPS: ubicación puntual, seguimiento continuo y última posición
     // ---------------------------------------------------------------
     const btnUbicacion = document.getElementById("btn-ubicacion");
+    const btnSeguir = document.getElementById("btn-seguir");
     const btnCentrar = document.getElementById("btn-centrar");
     const mensajeGeo = document.getElementById("mensaje-geo");
+    const ultimaPosicionDiv = document.getElementById("ultima-posicion");
+    const btnWhatsapp = document.getElementById("btn-whatsapp");
+    const btnCopiar = document.getElementById("btn-copiar");
+    const btnReferencia = document.getElementById("btn-referencia");
+    const entradaReferencia = document.getElementById("nombre-referencia");
+    const referenciaInfo = document.getElementById("referencia-info");
+
     let marcadorUsuario = null;
     let circuloPrecision = null;
+    let marcadorReferencia = null;
+    let idSeguimiento = null;
 
     btnCentrar.addEventListener("click", () => {
       mapa.setView(centroCalafate, 9);
       mensajeGeo.textContent = "";
     });
 
+    const opcionesGeo = {
+      enableHighAccuracy: true,
+      timeout: 12000,
+      maximumAge: 5000
+    };
+
+    function alRecibirPosicion(posicion) {
+      const lat = posicion.coords.latitude;
+      const lng = posicion.coords.longitude;
+      const precision = Math.round(posicion.coords.accuracy || 0);
+
+      posicionActual = { lat, lng, precision };
+      ultimaPosicion = { lat, lng, precision, fecha: new Date().toISOString() };
+      guardarJson(CLAVE_ULTIMA, ultimaPosicion);
+
+      if (marcadorUsuario) { mapa.removeLayer(marcadorUsuario); marcadorUsuario = null; }
+      if (circuloPrecision) { mapa.removeLayer(circuloPrecision); circuloPrecision = null; }
+
+      marcadorUsuario = L.circleMarker([lat, lng], {
+        radius: 9, color: "#7dd3fc", weight: 3, fillColor: "#38bdf8", fillOpacity: 0.95
+      }).addTo(mapa).bindPopup("📍 Acá estás vos");
+
+      circuloPrecision = L.circle([lat, lng], {
+        radius: Math.max(precision, 10), color: "#38bdf8", weight: 1,
+        fillColor: "#38bdf8", fillOpacity: 0.12
+      }).addTo(mapa);
+
+      mapa.setView([lat, lng], Math.max(mapa.getZoom(), 13));
+      mensajeGeo.textContent = `✅ GPS activo · precisión ±${precision} m`;
+      renderizarUltimaPosicion();
+      actualizarRuta();
+      revisarGuia(posicionActual);
+    }
+
+    function alFallarGeo(error) {
+      const mensajes = {
+        1: "🚫 Permiso de ubicación denegado. Activalo en la configuración del navegador.",
+        2: "🛰️ No pudimos obtener tu ubicación (señal débil o GPS apagado).",
+        3: "⏱️ Se agotó el tiempo de espera buscando tu ubicación."
+      };
+      mensajeGeo.textContent = mensajes[error.code] || "😞 No pudimos obtener tu ubicación.";
+      if (idSeguimiento !== null) detenerSeguimiento();
+    }
+
     btnUbicacion.addEventListener("click", () => {
       if (!navigator.geolocation) {
         mensajeGeo.textContent = "😞 Tu navegador no soporta geolocalización.";
         return;
       }
-
       mensajeGeo.textContent = "⏳ Buscando tu ubicación…";
+      navigator.geolocation.getCurrentPosition(alRecibirPosicion, alFallarGeo, opcionesGeo);
+    });
 
-      navigator.geolocation.getCurrentPosition(
-        posicion => {
-          const lat = posicion.coords.latitude;
-          const lng = posicion.coords.longitude;
-          const precision = posicion.coords.accuracy;
+    function detenerSeguimiento() {
+      if (idSeguimiento !== null) {
+        navigator.geolocation.clearWatch(idSeguimiento);
+        idSeguimiento = null;
+      }
+      btnSeguir.classList.remove("activo");
+      btnSeguir.setAttribute("aria-pressed", "false");
+      btnSeguir.title = "Seguimiento GPS continuo";
+    }
 
-          if (marcadorUsuario) { mapa.removeLayer(marcadorUsuario); marcadorUsuario = null; }
-          if (circuloPrecision) { mapa.removeLayer(circuloPrecision); circuloPrecision = null; }
+    btnSeguir.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        mensajeGeo.textContent = "😞 Tu navegador no soporta geolocalización.";
+        return;
+      }
+      if (idSeguimiento !== null) {
+        detenerSeguimiento();
+        mensajeGeo.textContent = "⏹️ Seguimiento GPS detenido (la última posición sigue guardada).";
+        return;
+      }
+      mensajeGeo.textContent = "🎯 Siguiendo tu ubicación…";
+      btnSeguir.classList.add("activo");
+      btnSeguir.setAttribute("aria-pressed", "true");
+      btnSeguir.title = "Detener seguimiento GPS";
+      idSeguimiento = navigator.geolocation.watchPosition(alRecibirPosicion, alFallarGeo, opcionesGeo);
+    });
 
-          marcadorUsuario = L.circleMarker([lat, lng], {
-            radius: 9, color: "#7dd3fc", weight: 3, fillColor: "#38bdf8", fillOpacity: 0.95
-          }).addTo(mapa).bindPopup("📍 Acá estás vos");
+    function renderizarUltimaPosicion() {
+      const hay = ultimaPosicion &&
+        typeof ultimaPosicion.lat === "number" &&
+        typeof ultimaPosicion.lng === "number";
 
-          circuloPrecision = L.circle([lat, lng], {
-            radius: precision, color: "#38bdf8", weight: 1, fillColor: "#38bdf8", fillOpacity: 0.12
-          }).addTo(mapa);
+      btnWhatsapp.disabled = !hay;
+      btnCopiar.disabled = !hay;
+      btnReferencia.disabled = !hay;
 
-          mapa.setView([lat, lng], 13);
-          mensajeGeo.textContent = "✅ Listo, centramos el mapa en tu ubicación.";
-        },
-        error => {
-          // En celulares, el error 1 casi siempre significa permiso denegado.
-          const mensajes = {
-            1: "🚫 Permiso de ubicación denegado. Activalo en la configuración del navegador.",
-            2: "🛰️ No pudimos obtener tu ubicación (señal débil o GPS apagado).",
-            3: "⏱️ Se agotó el tiempo de espera buscando tu ubicación."
-          };
-          mensajeGeo.textContent = mensajes[error.code] || "😞 No pudimos obtener tu ubicación.";
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
-      );
+      if (!hay) {
+        ultimaPosicionDiv.textContent = "Todavía no hay ninguna posición guardada.";
+        return;
+      }
+
+      ultimaPosicionDiv.innerHTML = `
+        <strong>${ultimaPosicion.lat.toFixed(5)}, ${ultimaPosicion.lng.toFixed(5)}</strong><br />
+        Precisión: ±${ultimaPosicion.precision || "?"} m · Registrada: ${formatearFecha(ultimaPosicion.fecha)}
+      `;
+    }
+
+    function textoDeUbicacion(registro, etiqueta) {
+      const enlace = "https://www.openstreetmap.org/?mlat=" + registro.lat +
+        "&mlon=" + registro.lng + "#map=16/" + registro.lat + "/" + registro.lng;
+      return "📍 " + etiqueta + " (Perito Map)\n" +
+        "Coordenadas: " + registro.lat.toFixed(5) + ", " + registro.lng.toFixed(5) +
+        " (precisión ±" + (registro.precision || "?") + " m)\n" +
+        "Fecha: " + formatearFecha(registro.fecha) + "\n" +
+        "Ver en el mapa: " + enlace;
+    }
+
+    btnWhatsapp.addEventListener("click", () => {
+      if (!ultimaPosicion) return;
+      const texto = textoDeUbicacion(ultimaPosicion, "Mi última ubicación registrada");
+      window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+    });
+
+    btnCopiar.addEventListener("click", () => {
+      if (!ultimaPosicion) return;
+      const texto = textoDeUbicacion(ultimaPosicion, "Mi última ubicación registrada");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto)
+          .then(() => { mensajeGeo.textContent = "📋 Texto con la ubicación copiado."; })
+          .catch(() => { mensajeGeo.textContent = "No se pudo copiar; usá el botón de WhatsApp."; });
+      } else {
+        mensajeGeo.textContent = "No se pudo copiar; usá el botón de WhatsApp.";
+      }
+    });
+
+    function renderizarReferencia() {
+      if (marcadorReferencia) { mapa.removeLayer(marcadorReferencia); marcadorReferencia = null; }
+      if (!puntoReferencia || typeof puntoReferencia.lat !== "number") {
+        referenciaInfo.hidden = true;
+        return;
+      }
+      marcadorReferencia = L.marker([puntoReferencia.lat, puntoReferencia.lng], {
+        icon: L.divIcon({
+          className: "pin-referencia",
+          html: '<div class="pin-referencia-cuadrado">📌</div>',
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        })
+      }).addTo(mapa).bindPopup("📌 " + (puntoReferencia.nombre || "Punto de referencia"));
+      referenciaInfo.hidden = false;
+      referenciaInfo.innerHTML = `
+        <strong>📌 ${puntoReferencia.nombre || "Punto de referencia"}</strong> ·
+        ${puntoReferencia.lat.toFixed(5)}, ${puntoReferencia.lng.toFixed(5)}<br />
+        Guardado: ${formatearFecha(puntoReferencia.fecha)} ·
+        <button type="button" id="btn-compartir-ref" class="enlace-boton">Compartir por WhatsApp</button> ·
+        <button type="button" id="btn-borrar-ref" class="enlace-boton">Borrar</button>
+      `;
+      document.getElementById("btn-compartir-ref").addEventListener("click", () => {
+        const texto = textoDeUbicacion(puntoReferencia, "Punto de referencia: " + (puntoReferencia.nombre || ""));
+        window.open("https://wa.me/?text=" + encodeURIComponent(texto), "_blank", "noopener");
+      });
+      document.getElementById("btn-borrar-ref").addEventListener("click", () => {
+        puntoReferencia = null;
+        guardarJson(CLAVE_REFERENCIA, null);
+        renderizarReferencia();
+      });
+    }
+
+    btnReferencia.addEventListener("click", () => {
+      if (!ultimaPosicion) return;
+      puntoReferencia = {
+        lat: ultimaPosicion.lat,
+        lng: ultimaPosicion.lng,
+        precision: ultimaPosicion.precision,
+        nombre: entradaReferencia.value.trim() || "Punto de referencia",
+        fecha: new Date().toISOString()
+      };
+      guardarJson(CLAVE_REFERENCIA, puntoReferencia);
+      renderizarReferencia();
+      mensajeGeo.textContent = "📌 Punto de referencia guardado en este celular.";
+    });
+
+    renderizarUltimaPosicion();
+    renderizarReferencia();
+
+    // ---------------------------------------------------------------
+    // 10) GUÍA DE VIAJE: anotación automática al pasar por un lugar
+    // ---------------------------------------------------------------
+    const chkAvisos = document.getElementById("chk-avisos");
+    const chkNotificaciones = document.getElementById("chk-notificaciones");
+    const tarjetaGuia = document.getElementById("tarjeta-guia");
+    const guiaTitulo = document.getElementById("guia-titulo");
+    const guiaDato = document.getElementById("guia-dato");
+    const guiaConsejo = document.getElementById("guia-consejo");
+    const guiaDistancia = document.getElementById("guia-distancia");
+    let lugarAvisadoId = null;
+    let lugarCercano = null;
+
+    function revisarGuia(posicion) {
+      if (!chkAvisos.checked) {
+        tarjetaGuia.hidden = true;
+        lugarCercano = null;
+        return;
+      }
+
+      const masCercano = lugares
+        .map(lugar => ({
+          lugar,
+          distancia: distanciaEnMetros(posicion.lat, posicion.lng, lugar.lat, lugar.lng)
+        }))
+        .filter(item => item.distancia <= (item.lugar.radio || 3500))
+        .sort((a, b) => a.distancia - b.distancia)[0];
+
+      if (!masCercano) {
+        lugarCercano = null;
+        lugarAvisadoId = null;
+        tarjetaGuia.hidden = true;
+        return;
+      }
+
+      lugarCercano = masCercano.lugar;
+      guiaDistancia.textContent = "A " + formatearDistancia(masCercano.distancia) + " · " + (lugarCercano.categoria || "Lugar");
+      guiaTitulo.textContent = "📍 " + lugarCercano.nombre;
+      guiaDato.textContent = lugarCercano.dato;
+      guiaConsejo.textContent = lugarCercano.consejo || "";
+      guiaConsejo.hidden = !lugarCercano.consejo;
+      tarjetaGuia.hidden = false;
+
+      // Avisamos una sola vez por lugar, hasta que el usuario se aleje y vuelva.
+      if (lugarAvisadoId !== lugarCercano.id) {
+        lugarAvisadoId = lugarCercano.id;
+        if (chkNotificaciones.checked && "Notification" in window && Notification.permission === "granted") {
+          try {
+            new Notification("📍 " + lugarCercano.nombre, { body: lugarCercano.dato });
+          } catch (error) { /* algunos navegadores no permiten notificaciones */ }
+        }
+      }
+    }
+
+    chkNotificaciones.addEventListener("change", () => {
+      if (!chkNotificaciones.checked) return;
+      if (!("Notification" in window)) {
+        chkNotificaciones.checked = false;
+        mensajeGeo.textContent = "Este navegador no admite notificaciones del sistema; la anotación en la app sí funciona.";
+        return;
+      }
+      if (Notification.permission === "denied") {
+        chkNotificaciones.checked = false;
+        mensajeGeo.textContent = "Las notificaciones están bloqueadas en la configuración del navegador.";
+        return;
+      }
+      if (Notification.permission !== "granted") {
+        Notification.requestPermission().then(permiso => {
+          if (permiso !== "granted") {
+            chkNotificaciones.checked = false;
+            mensajeGeo.textContent = "Sin permiso: igual vas a ver la anotación dentro de la app.";
+          }
+        });
+      }
+    });
+
+    document.getElementById("btn-cerrar-guia").addEventListener("click", () => {
+      tarjetaGuia.hidden = true;
+    });
+
+    document.getElementById("btn-guia-mapa").addEventListener("click", () => {
+      if (!lugarCercano) return;
+      selectorDestino.value = lugarCercano.id;
+      actualizarRuta();
+      mapa.setView([lugarCercano.lat, lugarCercano.lng], 12);
+    });
+
+    chkAvisos.addEventListener("change", () => {
+      if (posicionActual) revisarGuia(posicionActual);
     });
 
     // ---------------------------------------------------------------
-    // 7) CLIMA EN TIEMPO REAL (Open-Meteo, gratuito y sin clave).
-    //    Pedimos temperatura, código de clima y viento de El Calafate.
+    // 11) CLIMA EN TIEMPO REAL (Open-Meteo, gratuito y sin clave).
     // ---------------------------------------------------------------
     const CLIMA_URL = "https://api.open-meteo.com/v1/forecast"
       + "?latitude=-50.3379&longitude=-72.2648"
       + "&current=temperature_2m,weather_code,wind_speed_10m"
       + "&timezone=America%2FArgentina%2FRio_Gallegos";
 
-    // Los códigos WMO son números que significan un tipo de clima.
-    // Acá los convertimos a emoji y texto para que un humano lo entienda.
     const CLIMAS_WMO = {
       0:  ["☀️", "Despejado"],
       1:  ["🌤️", "Mayormente despejado"],
@@ -424,10 +995,6 @@
     function pintarClima(datos, desdeCache) {
       const actual = datos.current;
       const [emoji, texto] = CLIMAS_WMO[actual.weather_code] || ["🌡️", "Clima variable"];
-
-      // Guardas contra datos ausentes: si la API no manda temperatura o viento,
-      // Math.round(null) daría 0 y estaríamos mostrando un dato FALSO.
-      // En vez de eso mostramos un guión y lo decimos con texto.
       const temp = actual.temperature_2m;
       const viento = actual.wind_speed_10m;
       const tempTexto = (temp === null || temp === undefined) ? "—" : Math.round(temp) + "°";
@@ -447,24 +1014,15 @@
           return respuesta.json();
         })
         .then(datos => {
-          // Si no hay internet, el service worker devuelve la copia guardada
-          // con estado 200, así que este fetch "parece" exitoso. Por eso acá
-          // también miramos navigator.onLine: de lo contrario pintaríamos un
-          // dato de hace horas como si fuera recién obtenido.
           const esDatoGuardado = !navigator.onLine;
           pintarClima(datos, esDatoGuardado);
-
-          // Solo pisamos el guardado con datos frescos de verdad.
-          if (!esDatoGuardado) {
-            try { localStorage.setItem("perito-map:clima", JSON.stringify(datos)); } catch (e) {}
-          }
+          if (!esDatoGuardado) guardarJson("perito-map:clima", datos);
         })
         .catch(() => {
-          // Sin internet: mostramos el último clima que tengamos guardado.
           try {
             const guardado = localStorage.getItem("perito-map:clima");
             if (guardado) { pintarClima(JSON.parse(guardado), true); return; }
-          } catch (e) {}
+          } catch (error) { /* sin clima guardado */ }
           cajaClima.innerHTML = `
             <span class="clima-emoji" aria-hidden="true">📴</span>
             <span class="clima-detalle">Sin datos de clima (sin conexión)</span>
@@ -474,48 +1032,38 @@
 
     actualizarClima();
 
-    // Cada 15 minutos pedimos el clima de nuevo, pero SOLO mientras la app
-    // está a la vista. Si la pestaña queda oculta, paramos el temporizador
-    // para no gastar batería ni datos móviles en vano.
     const INTERVALO_CLIMA = 15 * 60 * 1000;
     let temporizadorClima = null;
 
     function arrancarTemporizadorClima() {
-      if (temporizadorClima !== null) return; // ya estaba corriendo: no lo duplicamos
+      if (temporizadorClima !== null) return;
       temporizadorClima = setInterval(actualizarClima, INTERVALO_CLIMA);
     }
 
     function pararTemporizadorClima() {
-      if (temporizadorClima === null) return; // ya estaba detenido
+      if (temporizadorClima === null) return;
       clearInterval(temporizadorClima);
       temporizadorClima = null;
     }
 
-    // "visibilitychange" avisa cuando la pestaña pasa a estar oculta o visible.
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) {
         pararTemporizadorClima();
       } else {
-        actualizarClima(); // al volver, refrescamos de una vez por si pasó tiempo
+        actualizarClima();
         arrancarTemporizadorClima();
       }
     });
 
-    // Si la página cargó con la pestaña ya oculta (por ejemplo, restaurada en
-    // segundo plano), no arrancamos: visibilitychange solo avisa ante CAMBIOS,
-    // así que si arrancáramos acá, el temporizador quedaría corriendo en vano.
-    if (!document.hidden) {
-      arrancarTemporizadorClima();
-    }
+    if (!document.hidden) arrancarTemporizadorClima();
 
     // ---------------------------------------------------------------
-    // 8) ESTADO DE CONEXIÓN: avisos de "sin internet".
+    // 12) ESTADO DE CONEXIÓN: avisos de "sin internet".
     // ---------------------------------------------------------------
     const avisoOffline = document.getElementById("aviso-offline");
 
     function actualizarConexion() {
       avisoOffline.hidden = navigator.onLine;
-      // Volvemos a pedir el clima cuando se restablece la conexión.
       if (navigator.onLine) actualizarClima();
     }
 
@@ -524,17 +1072,60 @@
     actualizarConexion();
 
     // ---------------------------------------------------------------
-    // 9) SERVICE WORKER: esto es lo que permite que la app funcione
-    //    SIN INTERNET. Solo funciona si la página está publicada
-    //    (https://...) o corriendo con Live Server, no con doble clic.
+    // 13) DESCARGA DEL MAPA OFFLINE + INSTALACIÓN DE LA APP
     // ---------------------------------------------------------------
+    const estadoDescarga = document.getElementById("estado-descarga");
+    const btnDescargarMapa = document.getElementById("btn-descargar-mapa");
+    const btnInstalar = document.getElementById("btn-instalar");
+    let eventoInstalacion = null;
+
+    btnDescargarMapa.addEventListener("click", () => {
+      if (!("serviceWorker" in navigator) || !navigator.serviceWorker.controller) {
+        estadoDescarga.textContent = "⏳ Cargando modo sin conexión… probá de nuevo en unos segundos.";
+        return;
+      }
+      btnDescargarMapa.disabled = true;
+      estadoDescarga.textContent = "📥 Descargando el mapa para usar sin internet…";
+      navigator.serviceWorker.controller.postMessage({ tipo: "descargar-mapa" });
+    });
+
     if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.addEventListener("message", evento => {
+        if (evento.data && evento.data.tipo === "progreso-mapa") {
+          estadoDescarga.textContent = `📥 Bajando mapa: ${evento.data.bajadas} de ${evento.data.total} baldosas…`;
+        } else if (evento.data && evento.data.tipo === "mapa-listo") {
+          btnDescargarMapa.disabled = false;
+          estadoDescarga.textContent = `✅ Mapa guardado (${evento.data.bajadas} baldosas). Ya podés usarlo sin internet.`;
+        }
+      });
+
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("sw.js")
           .then(() => console.log("✅ Modo sin internet activado."))
           .catch(error => console.warn("No se pudo activar el modo offline:", error));
       });
     }
+
+    // Android/Chrome dispara beforeinstallprompt cuando la app se puede instalar.
+    window.addEventListener("beforeinstallprompt", evento => {
+      evento.preventDefault();
+      eventoInstalacion = evento;
+      btnInstalar.hidden = false;
+    });
+
+    btnInstalar.addEventListener("click", () => {
+      if (!eventoInstalacion) return;
+      eventoInstalacion.prompt();
+      eventoInstalacion.userChoice.finally(() => {
+        eventoInstalacion = null;
+        btnInstalar.hidden = true;
+      });
+    });
+
+    window.addEventListener("appinstalled", () => {
+      btnInstalar.hidden = true;
+      mensajeGeo.textContent = "📲 App instalada: ya podés abrirla desde el inicio de pantalla.";
+    });
   </script>
 </body>
 </html>

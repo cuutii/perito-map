@@ -463,6 +463,262 @@ a {
   }
 }
 
+/* ---------- 13) Botones flotantes de GPS / offline / instalar ---------- */
+.boton-flotante.activo {
+  background: #0369a1;
+  border-color: #7dd3fc;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35);
+}
+
+.boton-flotante:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- 14) Anotación flotante de la guía de viaje ---------- */
+.tarjeta-guia {
+  position: absolute;
+  left: 0.85rem;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 950; /* encima de Leaflet, abajo de los botones flotantes */
+  background: rgba(17, 28, 51, 0.97);
+  border: 1px solid #38bdf8;
+  border-radius: 14px;
+  padding: 0.75rem 0.9rem;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  animation: aparecer 0.25s ease;
+  /* En celular no tape todo el mapa: si el texto es largo, se puede desplazar */
+  max-height: 55%;
+  overflow-y: auto;
+}
+
+.tarjeta-guia-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.chip-guia {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(125, 211, 252, 0.55);
+}
+
+.tarjeta-guia h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+}
+
+.guia-dato {
+  margin: 0 0 0.35rem;
+  font-size: 0.84rem;
+  color: var(--texto);
+}
+
+.guia-consejo {
+  margin: 0 0 0.55rem;
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  border-left: 3px solid var(--acento);
+  padding-left: 0.55rem;
+}
+
+/* ---------- 15) Bloques del panel lateral ---------- */
+.bloque {
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.bloque:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.bloque h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.ayuda {
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+  margin: 0 0 0.6rem;
+}
+
+.campo {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--texto-suave);
+  margin: 0.5rem 0 0.25rem;
+}
+
+.selector,
+.entrada {
+  width: 100%;
+  min-height: 44px;
+  background: #16233d;
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.92rem;
+  font-family: inherit;
+}
+
+.selector:focus,
+.entrada:focus {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+
+.boton-chico {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.88rem;
+  min-height: 42px;
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.ruta-info,
+.ultima-posicion,
+.referencia-info {
+  background: #16233d;
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.ruta-distancia {
+  margin: 0 0 0.25rem;
+  font-weight: 700;
+  color: var(--acento);
+}
+
+.ruta-direccion,
+.ruta-dato {
+  margin: 0.2rem 0;
+  color: var(--texto);
+}
+
+.ruta-dato,
+.aviso-ruta {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.aviso-ruta {
+  margin: 0.5rem 0;
+  padding: 0.45rem 0.55rem;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 8px;
+  color: #fde68a;
+}
+
+.ultima-posicion,
+.referencia-info {
+  word-break: break-word;
+}
+
+.fila-botones,
+.fila-referencia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.6rem;
+}
+
+.fila-botones .boton {
+  flex: 1 1 140px;
+}
+
+.fila-referencia .entrada {
+  flex: 1 1 150px;
+  width: auto;
+}
+
+.enlace-boton {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--acento);
+  font: inherit;
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.opcion {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.85rem;
+  margin: 0.45rem 0;
+  cursor: pointer;
+}
+
+.opcion input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--acento);
+}
+
+.estado-descarga {
+  margin-top: 0.6rem;
+  font-size: 0.82rem;
+  color: var(--acento);
+}
+
+/* Pines propios para puntos de interés y punto de referencia */
+.pin-interes-circulo {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #f59e0b;
+  color: #0b1220;
+  font-size: 15px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff7ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.pin-referencia-cuadrado {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #065f46;
+  border: 2px solid #a7f3d0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+}
+
+.popup-boton {
+  margin-top: 0.45rem;
+  width: 100%;
+  background: #1c2c4a;
+  color: var(--acento);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  border-radius: 10px;
+  padding: 0.45rem 0.6rem;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
 /* Si el usuario pidió menos animación (algunas condiciones de salud), respetamos */
 @media (prefers-reduced-motion: reduce) {
   * {

@@ -1,137 +1,121 @@
-# 🧊 Perito Map — Glaciares del Calafate
+# 🧊 Perito Map — Mapa, GPS y guía del Calafate
 
-**Perito Map** es una mini app web para recorrer, desde el mapa, los glaciares de la región de **Los Glaciares** (El Calafate, Santa Cruz, Argentina).
+**Perito Map** es una mini app web para recorrer, desde el mapa, **El Calafate, el Lago Argentino y los glaciares de la región de Los Glaciares** (Santa Cruz, Argentina).
 
-Cada vez que tocás un glaciar en el mapa, la app suma a **"Mi recorrido"** una tarjeta con su **foto real**, tipo y un dato curioso. El recorrido queda guardado en el navegador, y la app entera **funciona sin internet** después de la primera visita.
+Está pensada para **turistas que no conocen la zona** y para usarla **sin internet**: con el GPS muestra cuántos kilómetros hay hasta el destino elegido y hacia qué lado queda, avisa con datos turísticos al pasar por un lugar, guarda la última localización para poder compartirla en caso de pérdida, y permite descargar el mapa para el campo.
 
-Está pensada para usarse **desde el celular**: botones grandes para el pulgar, medidas que se adaptan al notch, y modo "instalable" como si fuera una app de la tienda.
+Se instala en el celular desde el navegador (**PWA**) y funciona offline.
 
 ## 🌍 Demo
 
 🔗 **https://cuutii.github.io/perito-map/**
 
-> **Para que funcione sin internet:** abrila una vez con conexión y dejá que cargue el mapa. Después podés apagar los datos y seguir usándola.
+> **Para usarla sin internet:** abrila una vez con conexión, tocá el botón **📥** para bajar el mapa de las zonas principales y después apagá los datos. El GPS, la distancia, la guía y el recorrido siguen funcionando sin señal.
 
 ## ✨ Características
 
-### Mapa y recorrido
-- 🗺️ **Mapa interactivo** con Leaflet y OpenStreetMap, centrado en El Calafate.
-- 📍 **7 glaciares** de la región: Perito Moreno, Upsala, Spegazzini, Viedma, Onelli, Campo de Hielo Sur y Dickson.
-- 💬 **Popups con foto e información** de cada glaciar: tipo, superficie aproximada y un dato curioso.
-- 🖼️ **Tarjetas con foto real**: al tocar un marcador se suma una miniatura con la fotografía del glaciar.
-- 💾 **Persistencia**: "Mi recorrido" se guarda en `localStorage` y se recupera al recargar.
-- 🧹 **Recorrido administrable**: podés quitar tarjetas de a una o vaciar todo con "Borrar recorrido".
+### 🧭 GPS, distancia y orientación
+- **🎯 Seguimiento GPS continuo**: actualiza tu posición, la precisión (± metros) y el círculo de exactitud en el mapa.
+- **¿A dónde querés ir?**: elegí entre 7 glaciares y 8 lugares/hitos (Lago Argentino, El Calafate, Laguna Nimez, Acceso al Parque, Lago Viedma, Puerto Bandera, El Chaltén, Río Santa Cruz).
+- **Distancia en km y rumbo** (punto cardinal y grados) calculados con la fórmula de Haversine, **100% offline**, sin servidores ni claves.
+- **Línea guía punteada** desde tu posición hasta el destino, con el aviso claro de que es una **línea recta, no una ruta por camino** (no seguir sobre hielo, lagos ni campos sin señalización).
+- **Botón «Elegir como destino»** dentro de cada popup del mapa.
 
-### Funciones que funcionan sin señal
-- 📴 **Modo offline**: un *service worker* guarda la app y las 7 fotos en el navegador. En el campo, sin datos ni WiFi, la app abre igual.
-- 🌤️ **Clima en vivo de El Calafate**: temperatura, estado del tiempo y velocidad del viento, con la API pública de [Open-Meteo](https://open-meteo.com/) (sin clave ni registro).
-- 🗂️ **Último clima guardado**: si no hay conexión, muestra el último dato que pudo obtener, con un aviso claro.
+### 🆘 Última localización (por si te perdés)
+- Cada vez que el GPS obtiene una posición, se guarda en el celular con **fecha, coordenadas y precisión**.
+- **💬 Enviar por WhatsApp**: abre el mensaje ya escrito con la última posición y un enlace a OpenStreetMap.
+- **📋 Copiar texto**: por si no hay WhatsApp o querés pegarlo en un SMS.
+- **📌 Punto de referencia**: guardá «donde dejé el auto» o un punto de encuentro, se pinta en el mapa y también se puede compartir o borrar.
 
-### Pensada para celular
-- 📍 **Botón "Mi ubicación"** que centra el mapa en tu posición con `navigator.geolocation`.
-- ⚠️ **Manejo de errores de geolocalización**: permiso denegado, señal débil y tiempo agotado, cada uno con su mensaje.
-- 📲 **Instalable**: tiene `manifest.json`, así que desde el celular se puede agregar al inicio de pantalla y se abre a pantalla completa.
-- 🖐️ **Botones grandes** (48 px) y sin retardo de doble toque, para usar con una mano.
-- 🧭 **Diseño oscuro responsive** que se reacomoda en pantallas chicas.
+### ℹ️ Guía de viaje (anotaciones al pasear)
+- Al acercarte a un lugar aparece una **anotación flotante** sobre el mapa con datos reales básicos para el turista: qué es, datos principales y un consejo práctico.
+- Ejemplo: al estar en la costanera de El Calafate aparece **«📍 Lago Argentino»** con su superficie (~5.300 km²), por qué es turquesa, qué río nace de él y cómo orientarse.
+- Se puede activar o desactivar, y opcionalmente pedir **notificaciones del sistema** del celular (con permiso explícito).
+- Avisa una sola vez por lugar, hasta que te alejás y volvés.
+
+### 🗺️ Mapa y recorrido
+- **7 glaciares** con foto real guardada localmente + **8 puntos de interés** con pin propio.
+- **Mi recorrido**: al tocar un glaciar se suma una tarjeta con foto, tipo y dato curioso; se guarda en `localStorage`.
+- **Clima en vivo de El Calafate** (Open-Meteo, sin clave) con último dato guardado para cuando no hay conexión.
+
+### 📲 Instalable y offline
+- **📲 Instalar app**: si el navegador lo permite (Android/Chrome), aparece el botón para instalarla en pantalla de inicio. En iPhone: *Compartir → Agregar a pantalla de inicio*.
+- **📥 Descargar mapa offline**: baja y guarda hasta 220 baldosas de OpenStreetMap de las zonas principales (El Calafate, Perito Moreno, Puerto Bandera, El Chaltén y vista general) con barra de progreso.
+- **Service Worker + Cache API**: guarda la app, fotos, iconos, Leaflet, mapa y clima.
 
 ## 🛠️ Tecnologías
 
 | Tecnología | Para qué |
 | --- | --- |
-| **HTML5** | Estructura de la página |
-| **CSS3** | Estilos (diseño oscuro, grid, flexbox, responsive) |
-| **JavaScript (ES6)** | Lógica de la app, eventos y persistencia |
-| **Leaflet 1.9.4** | Librería de mapas (copiada en `lib/`, sin depender de internet) |
-| **OpenStreetMap** | Imágenes del mapa base (*tiles*) |
-| **Open-Meteo** | Clima en vivo de El Calafate |
-| **Service Worker + Cache API** | Modo sin internet |
-| **localStorage** | Guardar el recorrido y el último clima |
+| **HTML5 / CSS3 / JavaScript (ES6)** | App sin frameworks ni compilación |
+| **Leaflet 1.9.4** | Mapa (copiado en `lib/`, funciona sin conexión) |
+| **OpenStreetMap** | Mapa base (*tiles*) |
+| **Geolocation API** | GPS puntual y seguimiento continuo (`watchPosition`) |
+| **Fórmula de Haversine** | Distancia y rumbo en línea recta, sin internet |
+| **Service Worker + Cache API** | Modo sin internet y descarga de baldosas |
+| **localStorage** | Recorrido, última posición, punto de referencia y clima |
 | **Web App Manifest** | Instalar la app en el celular |
-
-No hay frameworks, ni Node, ni compilaciones: es HTML, CSS y JavaScript puro.
 
 ## 📁 Estructura del proyecto
 
 ```
-08-perito-map/
-├── index.html              ← la app (abrí este archivo)
-├── style.css               ← los estilos
-├── sw.js                   ← service worker: guarda la app para usarla sin internet
-├── manifest.json           ← permite instalarla en el celular
-├── img/                    ← 7 fotos reales de glaciares + iconos de la app
-├── lib/                    ← Leaflet copiado localmente (funciona sin conexión)
-│   ├── leaflet.css
-│   ├── leaflet.js
-│   └── images/             ← iconos de los marcadores del mapa
-├── servidor-prueba.ps1     ← servidor local para probarla como si estuviera en internet
-├── index.comentado.html    ← copia del HTML con comentarios para ESTUDIAR (local)
-├── style.comentado.css     ← copia del CSS con comentarios para ESTUDIAR (local)
-├── INSTRUCCIONES.md        ← apuntes del dueño del proyecto (local)
-└── README.md               ← este archivo
+perito-map/
+├── index.html           ← la app (datos, mapa, GPS, guía)
+├── style.css            ← estilos (diseño oscuro, responsive)
+├── sw.js                ← service worker: guarda la app y baja el mapa offline
+├── manifest.json        ← permite instalarla en el celular
+├── img/                 ← 7 fotos reales + iconos de la app
+├── lib/                 ← Leaflet copiado localmente
+├── servidor-prueba.ps1  ← servidor local para probarla como si estuviera en internet
+└── README.md            ← este archivo
 ```
-
-Los archivos **`.comentado`** y `INSTRUCCIONES.md` son material de estudio local: no forman parte de la app publicada.
 
 ## 🚀 Cómo usarla
 
-### En el celular (lo recomendado)
-1. Abrí el enlace de la demo.
-2. Aceptá el permiso de ubicación si querés usar el botón 📍.
-3. Tocá los marcadores para armar **Mi recorrido**.
-4. Opcional: en el menú del navegador, tocá **"Agregar a pantalla de inicio"** para instalarla.
+### En el celular (recomendado)
+1. Abrí https://cuutii.github.io/perito-map/ y aceptá el permiso de ubicación.
+2. Tocá **📥** una vez para bajar el mapa offline.
+3. Elegí un destino en **«¿A dónde querés ir?»** para ver km y dirección.
+4. Activá **🎯** si querés seguimiento continuo mientras caminás o viajás.
+5. Si te perdés o querés avisar dónde estuviste, usá **💬 Enviar por WhatsApp** o guardá un **📌 Punto de referencia**.
+6. Opcional: **📲** para instalarla en el inicio de pantalla.
 
 ### En tu computadora
-1. Descargá o cloná el repositorio.
-2. **Abrila con un servidor local** (el modo sin internet no funciona con doble clic):
-
 ```powershell
 powershell -ExecutionPolicy Bypass -File servidor-prueba.ps1
 ```
+Abrí `http://localhost:8123`.
 
-3. Abrí `http://localhost:8123` en el navegador.
+> El *service worker* y la geolocalización requieren `http://` o `https://`; si abrís `index.html` con doble clic (`file://`), el modo offline y el GPS pueden quedar bloqueados.
 
-> **¿Por qué un servidor local?** El *service worker* (que hace que funcione sin conexión) solo se activa cuando la página se sirve por `http://` o `https://`. Si abrís el archivo con doble clic, se abre igual pero sin modo offline.
+## ✏️ Personalización
 
-> **Nota de geolocalización:** algunas versiones de Chrome bloquean la geolocalización en páginas abiertas desde el disco (`file://`). Con el servidor local o en GitHub Pages funciona bien.
+- **Glaciares**: array `glaciares` en `index.html`. Cada objeto tiene `id`, `nombre`, `lat`, `lng`, `radio` (metros para la anotación de guía), `tipo`, `superficie`, `foto`, `dato`, `consejo`.
+- **Lugares turísticos**: array `puntosInteres` en `index.html`, con la misma idea (`categoria` en vez de `tipo`/`superficie`).
+- Si agregás una foto nueva, sumala a `ARCHIVOS` en `sw.js` para que quede disponible offline.
+- Si agregás un lugar lejano, podés sumar su rectángulo a `listaBaldosasParaOffline()` en `sw.js`.
+
+## ⚠️ Aclaraciones
+
+- Las **coordenadas y distancias son aproximadas** y sirven de orientación: la distancia es **en línea recta**, no por camino ni tiempo de viaje. **Nunca** la uses para cruzar hielo, lagos o zonas cerradas del parque.
+- La **última localización se guarda solo en tu celular** (`localStorage`): no se sube a ningún servidor. Compartirla depende de que el usuario toque el botón.
+- Los **datos turísticos** son básicos y orientativos; para horarios, tarifas, cierres de senderos y datos oficiales, consultá el [Parque Nacional Los Glaciares](https://www.argentina.gob.ar/ambiente/parquesnacionales/losglaciares) o la Oficina de Turismo de El Calafate.
+- El **clima** proviene de Open-Meteo y se actualiza cada 15 minutos mientras la app está abierta.
+- Las baldosas descargadas respectan el uso del servidor público de OpenStreetMap (máximo 220 por descarga).
 
 ## 📸 Créditos de imágenes
 
 Imágenes obtenidas de [Wikimedia Commons](https://commons.wikimedia.org/) y guardadas localmente en `img/`:
 
-- **Glaciar Perito Moreno** — © [Fernando](https://commons.wikimedia.org/wiki/User:Fernando) ([archivo original](https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg)). Licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Sin modificaciones.
-- **Glaciar Upsala** — © [Marianocecowski](https://commons.wikimedia.org/wiki/User:Marianocecowski) (2004) ([archivo original](https://commons.wikimedia.org/wiki/File:SantaCruz-Upsala-P2140135b.jpg)). Licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Sin modificaciones.
-- **Glaciar Spegazzini** — © [Fernando](https://commons.wikimedia.org/wiki/User:Fernando) ([archivo original](https://commons.wikimedia.org/wiki/File:Spegazzini_Glacier_2023.jpg)). Licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0). Sin modificaciones.
-- **Glaciar Viedma** — © Osvaldo R. T. Hu ([archivo original](https://commons.wikimedia.org/wiki/File:Glaciar_Viedma_01.jpg)). Licencia [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Sin modificaciones.
-- **Laguna Onelli** — © [Heretiq](https://commons.wikimedia.org/wiki/User:Heretiq) ([archivo original](https://commons.wikimedia.org/wiki/File:LagunaOneli.jpg)). Licencia [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5). Sin modificaciones.
-- **Campo de Hielo Continental (imagen satelital)** — NASA / [Landsat 8 OLI – Visible Earth](https://landsat.visibleearth.nasa.gov/view.php?id=90464) ([archivo original](https://commons.wikimedia.org/wiki/File:Sothernpatagonia_oli_2016120_2016145_2016122_lrg.jpg)). Dominio público.
-- **Glaciar Dickson (vista del lago Dickson, con el glaciar al fondo)** — © [John Spooner](https://www.flickr.com/photos/29809546@N00) (2008) ([archivo original](https://commons.wikimedia.org/wiki/File:Lago_Dickson.jpg)). Licencia [CC BY 2.0](https://creativecommons.org/licenses/by/2.0). Sin modificaciones.
+- **Glaciar Perito Moreno** — © [Fernando](https://commons.wikimedia.org/wiki/User:Fernando) ([archivo](https://commons.wikimedia.org/wiki/File:Perito_Moreno_Glacier_2023.jpg)). CC BY-SA 4.0.
+- **Glaciar Upsala** — © [Marianocecowski](https://commons.wikimedia.org/wiki/User:Marianocecowski) (2004) ([archivo](https://commons.wikimedia.org/wiki/File:SantaCruz-Upsala-P2140135b.jpg)). CC BY-SA 3.0.
+- **Glaciar Spegazzini** — © [Fernando](https://commons.wikimedia.org/wiki/User:Fernando) ([archivo](https://commons.wikimedia.org/wiki/File:Spegazzini_Glacier_2023.jpg)). CC BY-SA 4.0.
+- **Glaciar Viedma** — © Osvaldo R. T. Hu ([archivo](https://commons.wikimedia.org/wiki/File:Glaciar_Viedma_01.jpg)). CC BY-SA 3.0.
+- **Laguna Onelli** — © [Heretiq](https://commons.wikimedia.org/wiki/User:Heretiq) ([archivo](https://commons.wikimedia.org/wiki/File:LagunaOneli.jpg)). CC BY-SA 2.5.
+- **Campo de Hielo Continental (imagen satelital)** — NASA / [Landsat 8 OLI – Visible Earth](https://landsat.visibleearth.nasa.gov/view.php?id=90464) ([archivo](https://commons.wikimedia.org/wiki/File:Sothernpatagonia_oli_2016120_2016145_2016122_lrg.jpg)). Dominio público.
+- **Glaciar Dickson** — © [John Spooner](https://www.flickr.com/photos/29809546@N00) (2008) ([archivo](https://commons.wikimedia.org/wiki/File:Lago_Dickson.jpg)). CC BY 2.0.
 
-Las fotografías se distribuyen **sin modificaciones**. De las 7 imágenes, **5 van bajo licencia CC BY-SA** (exigen que cualquier obra derivada —recorte, reescalado, edición— se publique bajo la misma licencia), **1 bajo CC BY 2.0** (exige atribución pero no ShareAlike) y **1 es de la NASA**, en dominio público. Todas las que exigen atribución la llevan indicada arriba.
-
-## ✏️ Personalización
-
-Los datos de los glaciares viven en el array `glaciares` dentro de `index.html`. Cada objeto tiene:
-
-```js
-{
-  id: "perito-moreno",          // identificador corto y único
-  nombre: "Glaciar Perito Moreno",
-  lat: -50.4932,                // latitud
-  lng: -73.1280,                // longitud
-  tipo: "Glaciar de valle",
-  superficie: "250 km² (aprox.)",
-  foto: "img/perito-moreno.jpg",
-  dato: "Es el más famoso del parque..."
-}
-```
-
-Agregá o quitá objetos de ese array y los marcadores y tarjetas se actualizan solos. Si agregás una foto nueva, también sumala a la lista `ARCHIVOS` de `sw.js` para que quede disponible sin internet.
-
-## ⚠️ Aclaraciones
-
-- Las **coordenadas y superficies son aproximadas** y tienen fines educativos / turísticos, no cartográficos ni científicos.
-- El **clima** proviene de Open-Meteo y se actualiza cada 15 minutos.
-- Para datos oficiales, visitá el sitio del [Parque Nacional Los Glaciares](https://www.argentina.gob.ar/ambiente/parquesnacionales/losglaciares).
+Todas se distribuyen sin modificaciones y con la atribución indicada.
 
 ## 📄 Licencia
 
